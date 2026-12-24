@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101426">
+  <title>EDUGEN AI — Apprendre autrement</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span>✦</span> EDUGEN <small>AI</small></div>
+    <div class="nav-label">ESPACE ÉDUCATIF</div>
+    <button class="nav active" data-page="home">⌂ Accueil</button>
+    <button class="nav" data-page="courses">▤ Mes cours</button>
+    <button class="nav" data-page="generator">✧ Générateur</button>
+    <button class="nav" data-page="quiz">◈ Quiz</button>
+    <button class="nav" data-page="cards">▣ Flashcards</button>
+    <button class="nav" data-page="exercises">✎ Exercices</button>
+    <div class="nav-label">PERSONNEL</div>
+    <button class="nav" data-page="progress">▥ Progression</button>
+    <button class="nav" data-page="database">◉ Base SQL</button>
+    <div class="sidebar-bottom">
+      <div class="mini-profile">
+        <div class="avatar">E</div>
+        <div><b>Élève</b><small>Mon espace</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <button id="menu" class="menu">☰</button>
+      <div class="breadcrumb">EDUGEN / <span id="currentPage">Accueil</span></div>
+      <select id="level">
+        <option value="Primaire">Primaire</option>
+        <option value="Collège" selected>Collège</option>
+      </select>
+    </header>
+
+    <div class="content">
+      <section id="home" class="page active">
+        <div class="welcome">
+          <div>
+            <span class="eyebrow">TON ESPACE D'APPRENTISSAGE</span>
+            <h1>Apprends. Révise.<br><span>Progresse.</span></h1>
+            <p>Ton assistant pédagogique pour apprendre à ton rythme.</p>
+            <button class="primary" data-go="courses">Découvrir les cours →</button>
+          </div>
+          <div class="welcome-icon">✦</div>
+        </div>
+
+        <h2>Vue d'ensemble</h2>
+        <div class="stats">
+          <article class="stat"><span>📚</span><small>Cours disponibles</small><strong id="courseCount">0</strong></article>
+          <article class="stat"><span>🎯</span><small>Quiz réalisés</small><strong id="quizCount">0</strong></article>
+          <article class="stat"><span>⭐</span><small>Points obtenus</small><strong id="points">0</strong></article>
+        </div>
+
+        <div class="section-title"><h2>Accès rapide</h2></div>
+        <div class="quick-grid">
+          <button data-go="generator"><span>✧</span><b>Créer une fiche</b><small>Réviser un sujet</small></button>
+          <button data-go="quiz"><span>◈</span><b>Faire un quiz</b><small>Tester ses connaissances</small></button>
+          <button data-go="cards"><span>▣</span><b>Flashcards</b><small>Mémoriser facilement</small></button>
+          <button data-go="exercises"><span>✎</span><b>Exercices</b><small>S'entraîner</small></button>
+        </div>
+
+        <h2>Dernière activité</h2>
+        <div id="recent" class="panel">Aucune activité pour le moment.</div>
+      </section>
+
+      <section id="courses" class="page">
+        <span class="eyebrow">APPRENTISSAGE</span>
+        <h1>Bibliothèque de cours</h1>
+        <p>Choisis une matière et découvre les leçons.</p>
+        <div class="filters">
+          <select id="subject">
+            <option value="Tous">Toutes les matières</option>
+            <option>Mathématiques</option>
+            <option>Français</option>
+            <option>Histoire</option>
+            <option>Sciences</option>
+            <option>Anglais</option>
+          </select>
+          <input id="courseSearch" placeholder="Rechercher un cours...">
+        </div>
+        <div id="courseList" class="course-grid"></div>
+        <div id="lesson" class="panel hidden"></div>
+      </section>
+
+      <section id="generator" class="page">
+        <span class="eyebrow">OUTIL INTELLIGENT</span>
+        <h1>Générateur de fiches</h1>
+        <p>Crée des fiches de révision depuis notre bibliothèque pédagogique intégrée.</p>
+        <div class="panel form-panel">
+          <label>Matière</label>
+          <select id="genSubject">
+            <option>Mathématiques</option>
+            <option>Français</option>
+            <option>Histoire</option>
+            <option>Sciences</option>
+            <option>Anglais</option>
+          </select>
+          <label>Thème</label>
+          <input id="genTopic" placeholder="Ex : Les fractions">
+          <label>Niveau</label>
+          <select id="genLevel">
+            <option>Primaire</option>
+            <option>Collège</option>
+          </select>
+          <button class="primary" id="generate">✧ Générer ma fiche</button>
+        </div>
+        <div id="sheet" class="panel hidden"></div>
+      </section>
+
+      <section id="quiz" class="page">
+        <span class="eyebrow">ENTRAÎNEMENT</span>
+        <h1>Quiz interactifs</h1>
+        <p>Réponds aux questions et découvre ton score.</p>
+        <div class="panel">
+          <select id="quizSubject">
+            <option value="Mathématiques">Mathématiques</option>
+            <option value="Français">Français</option>
+            <option value="Histoire">Histoire</option>
+            <option value="Sciences">Sciences</option>
+            <option value="Anglais">Anglais</option>
+          </select>
+          <button class="primary" id="startQuiz">Commencer le quiz →</button>
+          <div id="quizArea"></div>
+        </div>
+      </section>
+
+      <section id="cards" class="page">
+        <span class="eyebrow">MÉMORISATION</span>
+        <h1>Flashcards</h1>
+        <p>Appuie sur une carte pour afficher sa réponse.</p>
+        <div class="panel">
+          <select id="cardSubject">
+            <option value="Mathématiques">Mathématiques</option>
+            <option value="Français">Français</option>
+            <option value="Histoire">Histoire</option>
+            <option value="Sciences">Sciences</option>
+            <option value="Anglais">Anglais</option>
+          </select>
+          <div id="flashcard" class="flashcard">Clique sur commencer</div>
+          <div class="card-actions">
+            <button class="secondary" id="prevCard">← Précédent</button>
+            <button class="primary" id="nextCard">Suivant →</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="exercises" class="page">
+        <span class="eyebrow">MISE EN PRATIQUE</span>
+        <h1>Exercices</h1>
+        <div class="panel">
+          <select id="exerciseSubject">
+            <option value="Mathématiques">Mathématiques</option>
+            <option value="Français">Français</option>
+            <option value="Sciences">Sciences</option>
+          </select>
+          <div id="exerciseArea"></div>
+          <button class="primary" id="newExercise">Nouvel exercice</button>
+        </div>
+      </section>
+
+      <section id="progress" class="page">
+        <span class="eyebrow">STATISTIQUES</span>
+        <h1>Ma progression</h1>
+        <div class="stats">
+          <article class="stat"><span>🎯</span><small>Quiz</small><strong id="pQuiz">0</strong></article>
+          <article class="stat"><span>⭐</span><small>Points</small><strong id="pPoints">0</strong></article>
+        </div>
+        <div class="panel">
+          <h3>Historique des activités</h3>
+          <div id="history"></div>
+        </div>
+      </section>
+
+      <section id="database" class="page">
+        <span class="eyebrow">STOCKAGE LOCAL</span>
+        <h1>Base de données SQL</h1>
+        <div class="panel">
+          <p>EDUGEN utilise SQLite dans ton navigateur.</p>
+          <div class="db-actions">
+            <button class="primary" id="exportDB">Exporter la base .db</button>
+            <button class="secondary" id="exportPDF">Exporter en PDF</button>
+            <label class="secondary upload">Importer une base .db<input type="file" id="importDB" accept=".db,.sqlite,.sqlite3"></label>
+          </div>
+          <h3>Tables SQL</h3>
+          <pre id="dbInfo">Initialisation...</pre>
+        </div>
+      </section>
+    </div>
+    <footer>EDUGEN AI © 2026 — Plateforme éducative locale</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
